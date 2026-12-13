@@ -1,0 +1,333 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Rubik:wght@600;700&display=swap");
+
+/* Сауда — стили страницы. Готовы целиком: на уроке меняем script.js.
+   Разделы идут в порядке зон страницы: 1 шапка, 2 пульт, 3 каталог,
+   4 подвал, 5 сообщение. */
+
+/* ===== 0. Переменные: цвета, скругления, тень ===== */
+:root {
+  --color-bg: #f5f3fa;
+  --color-surface: #ffffff;
+  --color-text: #231f2e;
+  --color-muted: #625b73;
+  --color-border: #e0dbec;
+  --color-dark: #2f2350;
+  --color-accent: #6a4bc4;
+  --color-accent-soft: #ece6fb;
+  --color-gold: #e9b949;
+  --color-gold-soft: #fbf1d6;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(47, 35, 80, 0.06),
+    0 6px 18px rgba(47, 35, 80, 0.08);
+}
+
+/* ===== Основа ===== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+}
+
+h1,
+h2,
+h3 {
+  font-family: "Rubik", Arial, sans-serif;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+/* ===== 1. Шапка ===== */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 40px 24px;
+  color: #ffffff;
+  background-color: var(--color-dark);
+  background-image: linear-gradient(90deg, rgba(47, 35, 80, 0.94),
+      rgba(47, 35, 80, 0.4)),
+    url("images/hero.jpg");
+  background-size: cover;
+  background-position: center;
+}
+
+.logo {
+  flex-shrink: 0;
+}
+
+.brand-box {
+  flex: 1;
+  min-width: 200px;
+}
+
+.brand {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.tagline {
+  margin: 4px 0 0;
+  color: #e6e0f7;
+}
+
+.stats {
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background-color: rgba(10, 16, 32, 0.8);
+  font-weight: 600;
+}
+
+/* ===== Сетка: пульт слева, табло справа ===== */
+.layout {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+@media (max-width: 820px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ===== 2. Пульт: раздел и действия ===== */
+.panel {
+  padding: 20px;
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow);
+}
+
+.panel-title,
+.section-title {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.field select,
+.search input {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 400;
+}
+
+.card {
+  margin: 12px 0 24px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background-color: var(--color-accent-soft);
+  font-weight: 600;
+}
+
+.actions {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 24px;
+}
+
+.search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+/* ===== Кнопки ===== */
+.btn {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 10px;
+  color: #ffffff;
+  background-color: var(--color-accent);
+  font-weight: 600;
+}
+
+.btn:hover {
+  background-color: #553a9f;
+}
+
+.btn-light {
+  padding: 10px 16px;
+  border: 1px solid var(--color-accent);
+  border-radius: 10px;
+  color: var(--color-accent);
+  background-color: var(--color-surface);
+  font-weight: 600;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+/* ===== 3. Каталог и результаты ===== */
+.board {
+  min-width: 0;
+}
+
+.result {
+  min-height: 3em;
+  margin: 0 0 8px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  color: #ffffff;
+  background-color: var(--color-dark);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.path {
+  min-height: 1.5em;
+  margin: 0 0 20px;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Каталог: вложенные списки — каждый уровень сдвинут вправо */
+.tree {
+  margin: 0 0 20px;
+  padding: 16px 20px;
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow);
+}
+
+.tree ul {
+  margin: 0;
+  padding-left: 22px;
+  border-left: 2px solid var(--color-border);
+  list-style: none;
+}
+
+.tree > ul {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.tree li {
+  margin: 4px 0;
+  cursor: pointer;
+}
+
+.tree li.is-selected > .name {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.tree li.is-found > .name {
+  background-color: var(--color-gold-soft);
+  outline: 2px solid var(--color-gold);
+  border-radius: 4px;
+}
+
+.tree li.is-closed > ul {
+  display: none;
+}
+
+.tree li.is-closed > .name::after {
+  content: " …";
+  color: var(--color-muted);
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-muted);
+  font-style: italic;
+}
+
+/* ===== Журнал: таблица ===== */
+.table-box {
+  overflow-x: auto;
+  margin: 0 0 20px;
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow);
+}
+
+.log {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.log th,
+.log td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+
+.log th {
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+/* ===== 4. Подвал ===== */
+.footer {
+  padding: 24px;
+  color: #e6e0f7;
+  background-color: var(--color-dark);
+}
+
+.copy {
+  max-width: 1100px;
+  margin: 0 auto;
+  font-size: 0.9rem;
+}
+
+/* ===== 5. Сообщение внизу экрана ===== */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  margin: 0;
+  padding: 12px 20px;
+  border-radius: 10px;
+  color: #ffffff;
+  background-color: var(--color-dark);
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transform: translate(-50%, 12px);
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    transition: none;
+  }
+}

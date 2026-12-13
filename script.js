@@ -82,6 +82,28 @@ ACTIONS.level = () => {
   console.log(`level(${state.selectedId}) = ${value}`);
 };
 
+function breadcrumbs(id) {
+  const category = findCategory(id);
+  if (!category) {
+    return [];
+  }
+  if (category.parentId === null) {
+    return [category.name];
+  }
+  const path = breadcrumbs(category.parentId);
+  path.push(category.name);
+  return path;
+}
+
+ACTIONS.breadcrumbs = () => {
+  const category = findCategory(state.selectedId);
+  const text = breadcrumbs(state.selectedId).join(" / ");
+  pathEl.textContent = text;
+  showResult(text);
+  addRow(["путь", category.name, text, "—"]);
+  console.log(text);
+};
+
 // ===== Вывод: карточка, результат, журнал, сообщение — готово =====
 function fillSelect() {
   CATEGORIES.forEach((p) => {

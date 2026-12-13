@@ -1,34 +1,34 @@
-console.log('script.js подключен');
+console.log("script.js подключен");
 
 // ===== Данные: разделы каталога — готовы =====
 // parentId — id раздела выше; у корня каталога parentId: null
 // goods — сколько товаров лежит прямо в разделе
 const CATEGORIES = [
-  { id: 1, name: 'Все товары', goods: 0, parentId: null },
-  { id: 2, name: 'Одежда', goods: 4, parentId: 1 },
-  { id: 3, name: 'Электроника', goods: 2, parentId: 1 },
-  { id: 4, name: 'Мужская', goods: 6, parentId: 2 },
-  { id: 5, name: 'Женская', goods: 9, parentId: 2 },
-  { id: 6, name: 'Детская', goods: 5, parentId: 2 },
-  { id: 7, name: 'Куртки', goods: 3, parentId: 4 },
-  { id: 8, name: 'Футболки', goods: 12, parentId: 4 },
-  { id: 9, name: 'Платья', goods: 8, parentId: 5 },
-  { id: 10, name: 'Смартфоны', goods: 7, parentId: 3 },
-  { id: 11, name: 'Ноутбуки', goods: 4, parentId: 3 },
-  { id: 12, name: 'Аксессуары', goods: 2, parentId: 10 },
-  { id: 13, name: 'Чехлы', goods: 15, parentId: 12 },
-  { id: 14, name: 'Зарядки', goods: 6, parentId: 12 },
-  { id: 15, name: 'Зимние куртки', goods: 5, parentId: 7 },
-  { id: 16, name: 'Пуховики', goods: 3, parentId: 15 },
+  { id: 1, name: "Все товары", goods: 0, parentId: null },
+  { id: 2, name: "Одежда", goods: 4, parentId: 1 },
+  { id: 3, name: "Электроника", goods: 2, parentId: 1 },
+  { id: 4, name: "Мужская", goods: 6, parentId: 2 },
+  { id: 5, name: "Женская", goods: 9, parentId: 2 },
+  { id: 6, name: "Детская", goods: 5, parentId: 2 },
+  { id: 7, name: "Куртки", goods: 3, parentId: 4 },
+  { id: 8, name: "Футболки", goods: 12, parentId: 4 },
+  { id: 9, name: "Платья", goods: 8, parentId: 5 },
+  { id: 10, name: "Смартфоны", goods: 7, parentId: 3 },
+  { id: 11, name: "Ноутбуки", goods: 4, parentId: 3 },
+  { id: 12, name: "Аксессуары", goods: 2, parentId: 10 },
+  { id: 13, name: "Чехлы", goods: 15, parentId: 12 },
+  { id: 14, name: "Зарядки", goods: 6, parentId: 12 },
+  { id: 15, name: "Зимние куртки", goods: 5, parentId: 7 },
+  { id: 16, name: "Пуховики", goods: 3, parentId: 15 },
 ];
 const ROOT_ID = 1; // корень каталога — «Все товары»
 
 // ===== Сломанные записи — понадобятся в шаге 3 =====
 // А и Б ссылаются друг на друга, у В раздела с id 99 нет
 const BROKEN = [
-  { id: 90, name: 'Раздел А', goods: 1, parentId: 91 },
-  { id: 91, name: 'Раздел Б', goods: 1, parentId: 90 },
-  { id: 92, name: 'Раздел В', goods: 1, parentId: 99 },
+  { id: 90, name: "Раздел А", goods: 1, parentId: 91 },
+  { id: 91, name: "Раздел Б", goods: 1, parentId: 90 },
+  { id: 92, name: "Раздел В", goods: 1, parentId: 99 },
 ];
 
 // ===== Помощники: найти раздел и его подразделы — готово =====
@@ -44,29 +44,48 @@ function childrenOf(id) {
 const state = { selectedId: 16 }; // выбраны «Пуховики»
 
 // ===== Элементы =====
-const statsEl = document.querySelector('#stats');
-const selectEl = document.querySelector('#category');
-const cardEl = document.querySelector('#card');
-const resultEl = document.querySelector('#result');
-const pathEl = document.querySelector('#path');
-const treeEl = document.querySelector('#tree');
-const logBody = document.querySelector('#log');
-const toast = document.querySelector('#toast');
+const statsEl = document.querySelector("#stats");
+const selectEl = document.querySelector("#category");
+const cardEl = document.querySelector("#card");
+const resultEl = document.querySelector("#result");
+const pathEl = document.querySelector("#path");
+const treeEl = document.querySelector("#tree");
+const logBody = document.querySelector("#log");
+const toast = document.querySelector("#toast");
 
 // ===== Действия кнопок: заполним по шагам =====
 const ACTION_NAMES = {
-  level: 'Уровень',
-  breadcrumbs: 'Путь к разделу',
-  subcategories: 'Подразделы',
-  check: 'Проверить данные',
-  compare: 'Рекурсия и цикл',
+  level: "Уровень",
+  breadcrumbs: "Путь к разделу",
+  subcategories: "Подразделы",
+  check: "Проверить данные",
+  compare: "Рекурсия и цикл",
 };
 const ACTIONS = {};
+
+function level(id) {
+  const category = findCategory(id);
+  if (!category) {
+    return 0;
+  }
+  if (category.parentId === null) {
+    return 1;
+  }
+  return 1 + level(category.parentId);
+}
+
+ACTIONS.level = () => {
+  const category = findCategory(state.selectedId);
+  const value = level(state.selectedId);
+  showResult(`${category.name}: уровень ${value}`);
+  addRow(["уровень", category.name, String(value), "—"]);
+  console.log(`level(${state.selectedId}) = ${value}`);
+};
 
 // ===== Вывод: карточка, результат, журнал, сообщение — готово =====
 function fillSelect() {
   CATEGORIES.forEach((p) => {
-    const option = document.createElement('option');
+    const option = document.createElement("option");
     option.value = p.id;
     option.textContent = `${p.name} (${p.goods})`;
     selectEl.append(option);
@@ -84,9 +103,9 @@ function showResult(text) {
 }
 
 function addRow(cells) {
-  const tr = document.createElement('tr');
+  const tr = document.createElement("tr");
   cells.forEach((text) => {
-    const td = document.createElement('td');
+    const td = document.createElement("td");
     td.textContent = text;
     tr.append(td);
   });
@@ -94,9 +113,9 @@ function addRow(cells) {
 }
 
 function markSelected() {
-  for (const li of treeEl.querySelectorAll('li[data-id]')) {
+  for (const li of treeEl.querySelectorAll("li[data-id]")) {
     const id = Number(li.dataset.id);
-    li.classList.toggle('is-selected', id === state.selectedId);
+    li.classList.toggle("is-selected", id === state.selectedId);
   }
 }
 
@@ -104,11 +123,11 @@ let toastTimer = 0;
 
 function showToast(text) {
   toast.textContent = text;
-  toast.classList.add('is-visible');
-  console.log('Сообщение:', text);
+  toast.classList.add("is-visible");
+  console.log("Сообщение:", text);
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
-    toast.classList.remove('is-visible');
+    toast.classList.remove("is-visible");
   }, 2500);
 }
 
@@ -116,25 +135,25 @@ function showToast(text) {
 function select(id) {
   state.selectedId = id;
   selectEl.value = id;
-  pathEl.textContent = '';
+  pathEl.textContent = "";
   showCard();
   markSelected();
 }
 
-selectEl.addEventListener('change', () => {
+selectEl.addEventListener("change", () => {
   select(Number(selectEl.value));
 });
 
-treeEl.addEventListener('click', (event) => {
-  const li = event.target.closest('li[data-id]');
+treeEl.addEventListener("click", (event) => {
+  const li = event.target.closest("li[data-id]");
   if (li !== null) {
     select(Number(li.dataset.id));
   }
 });
 
 // ===== Кнопки: действие — в data-action =====
-document.querySelector('#app').addEventListener('click', (event) => {
-  const btn = event.target.closest('[data-action]');
+document.querySelector("#app").addEventListener("click", (event) => {
+  const btn = event.target.closest("[data-action]");
   if (btn === null) {
     return;
   }

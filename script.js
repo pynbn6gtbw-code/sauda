@@ -194,6 +194,48 @@ function renderTree() {
   console.log(`Каталог нарисован: ${CATEGORIES.length} разделов`);
 }
 
+function levelCounted(id, counter = { calls: 0 }) {
+  counter.calls += 1;
+  const category = findCategory(id);
+  if (!category) {
+    return { level: 0, calls: counter.calls };
+  }
+  if (category.parentId === null) {
+    return { level: 1, calls: counter.calls };
+  }
+  const parentRes = levelCounted(category.parentId, counter);
+  return {
+    level: 1 + parentRes.level,
+    calls: counter.calls,
+  };
+}
+
+function levelLoop(id) {
+  let current = findCategory(id);
+  let lvl = 0;
+
+  while (current) {
+    lvl += 1;
+    if (current.parentId === null) {
+      break;
+    }
+    current = findCategory(current.parentId);
+  }
+
+  return lvl;
+}
+
+ACTIONS.compare = () => {
+  const category = findCategory(state.selectedId);
+  const rec = levelCounted(state.selectedId);
+  const loopLvl = levelLoop(state.selectedId);
+
+  showResult(`Ответ один: ${rec.level}. Вызовов: рекурсия ${rec.calls}, цикл 1`);
+  addRow(["рекурсия", category.name, String(rec.level), String(rec.calls)]);
+  addRow(["цикл", category.name, String(loopLvl), "1"]);
+  console.log(`рекурсия: ${rec.level}, вызовов ${rec.calls}; цикл: ${loopLvl}`);
+};
+
 // ===== Вывод: карточка, результат, журнал, сообщение — готово =====
 function fillSelect() {
   CATEGORIES.forEach((p) => {
@@ -282,3 +324,4 @@ document.querySelector("#app").addEventListener("click", (event) => {
 statsEl.textContent = `Разделов: ${CATEGORIES.length}`;
 fillSelect();
 showCard();
+renderTree();

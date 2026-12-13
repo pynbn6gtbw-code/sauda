@@ -136,6 +136,25 @@ ACTIONS.check = () => {
   showResult("Проверка данных завершена");
 };
 
+function countSubcategories(id) {
+  const children = childrenOf(id);
+  let total = 0;
+
+  for (const child of children) {
+    total += 1 + countSubcategories(child.id);
+  }
+
+  return total;
+}
+
+ACTIONS.subcategories = () => {
+  const category = findCategory(state.selectedId);
+  const count = countSubcategories(state.selectedId);
+  showResult(`${category.name}: подразделов ${count}`);
+  addRow(["подразделы", category.name, String(count), "—"]);
+  console.log(`countSubcategories(${state.selectedId}) = ${count}`);
+};
+
 // ===== Вывод: карточка, результат, журнал, сообщение — готово =====
 function fillSelect() {
   CATEGORIES.forEach((p) => {

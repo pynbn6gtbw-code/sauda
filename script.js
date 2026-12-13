@@ -104,6 +104,38 @@ ACTIONS.breadcrumbs = () => {
   console.log(text);
 };
 
+function checkChain(list, id, depth = 0, visited = new Set()) {
+  if (visited.has(id) || depth > list.length) {
+    return "цикл";
+  }
+
+  const current = list.find((item) => item.id === id);
+  if (!current) {
+    return "нет раздела выше";
+  }
+
+  if (current.parentId === null) {
+    return "ок";
+  }
+
+  const parent = list.find((item) => item.id === current.parentId);
+  if (!parent) {
+    return "нет раздела выше";
+  }
+
+  visited.add(id);
+  return checkChain(list, current.parentId, depth + 1, visited);
+}
+
+ACTIONS.check = () => {
+  for (const item of BROKEN) {
+    const status = checkChain(BROKEN, item.id);
+    addRow(["проверка", item.name, status, "—"]);
+    console.log(`${item.name}: ${status}`);
+  }
+  showResult("Проверка данных завершена");
+};
+
 // ===== Вывод: карточка, результат, журнал, сообщение — готово =====
 function fillSelect() {
   CATEGORIES.forEach((p) => {

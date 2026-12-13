@@ -155,6 +155,45 @@ ACTIONS.subcategories = () => {
   console.log(`countSubcategories(${state.selectedId}) = ${count}`);
 };
 
+function renderBranch(id) {
+  const category = findCategory(id);
+  if (!category) {
+    return null;
+  }
+
+  const li = document.createElement("li");
+  li.dataset.id = category.id;
+  li.textContent = `${category.name} (${category.goods})`;
+
+  const children = childrenOf(category.id);
+  if (children.length > 0) {
+    const ul = document.createElement("ul");
+    for (const child of children) {
+      const childLi = renderBranch(child.id);
+      if (childLi) {
+        ul.append(childLi);
+      }
+    }
+    li.append(ul);
+  }
+
+  return li;
+}
+
+function renderTree() {
+  treeEl.innerHTML = "";
+  const rootUl = document.createElement("ul");
+  const rootBranch = renderBranch(ROOT_ID);
+
+  if (rootBranch) {
+    rootUl.append(rootBranch);
+  }
+
+  treeEl.append(rootUl);
+  markSelected();
+  console.log(`Каталог нарисован: ${CATEGORIES.length} разделов`);
+}
+
 // ===== Вывод: карточка, результат, журнал, сообщение — готово =====
 function fillSelect() {
   CATEGORIES.forEach((p) => {
